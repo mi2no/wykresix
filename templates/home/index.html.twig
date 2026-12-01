@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Wykresix{% endblock %}
+
+{% block body %}
+    <main class="home-page">
+        <h1 class="home-page__title">WYKRESIX</h1>
+
+        <section class="home-page__actions" aria-label="Dostęp do aplikacji">
+            <button class="home-button" type="button" disabled>
+                LOGOWANIE
+            </button>
+
+            <button class="home-button" type="button" disabled>
+                REJESTRACJA
+            </button>
+        </section>
+
+        <div class="home-page__privacy">
+            <button class="home-button home-button--privacy" type="button" disabled>
+                POLITYKA
+            </button>
+        </div>
+    </main>
+{% endblock %}
