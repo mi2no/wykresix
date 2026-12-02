@@ -3,12 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
     <title>{% block title %}Wykresix{% endblock %}</title>
-
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
 <body>
-    {% block body %}{% endblock %}
+    <div class="page">
+        <header class="header">
+            <a class="logo" href="{{ path('app_home') }}">WYKRESIX</a>
+
+            {% if app.user %}
+                <nav class="nav" aria-label="Nawigacja">
+                    <span>{{ app.user.userIdentifier }}</span>
+                    <a href="{{ path('app_logout') }}">Wyloguj</a>
+                </nav>
+            {% endif %}
+        </header>
+
+        {% for message in app.flashes('success') %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+
+        {% block body %}{% endblock %}
+    </div>
 </body>
 </html>
+

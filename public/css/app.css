@@ -1,77 +1,155 @@
-* {
-    box-sizing: border-box;
+html {
+    min-width: 800px;
+    background: #d7d7cf;
 }
 
 body {
     margin: 0;
-    padding: 24px;
-    background: #d7d7d7;
-    color: #000000;
-    font-family: "Courier New", monospace;
+    padding: 32px 0;
+    color: #111;
+    background: #d7d7cf;
+    font: 14px Verdana, Arial, sans-serif;
 }
 
-.home-page {
-    position: relative;
-
-    width: 900px;
-    min-height: 650px;
-
+.page {
+    width: 760px;
+    min-height: 560px;
     margin: 0 auto;
-    padding: 30px;
-
-    background: #ffffff;
-    border: 5px solid #000000;
-    box-shadow: 12px 12px 0 #777777;
+    border: 1px solid #555;
+    background: #f7f7f2;
+    box-shadow: 4px 4px 0 #999;
 }
 
-.home-page__title {
-    margin: 0;
-    text-align: center;
-
-    font-size: 58px;
-    font-weight: normal;
-    letter-spacing: 12px;
-}
-
-.home-page__actions {
-    position: absolute;
-    top: 48%;
-    left: 50%;
-
+.header {
+    height: 58px;
     display: flex;
-    gap: 30px;
-
-    transform: translate(-50%, -50%);
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    border-bottom: 1px solid #777;
+    background: #e8e8df;
 }
 
-.home-button {
-    padding: 18px 30px;
-
-    border: 4px solid #000000;
-    border-radius: 0;
-
-    background: #eeeeee;
-    color: #000000;
-
-    font-family: "Courier New", monospace;
-    font-size: 22px;
-    font-weight: bold;
-
-    box-shadow: 5px 5px 0 #000000;
+.logo {
+    color: #111;
+    font: bold 22px "Courier New", monospace;
+    letter-spacing: 3px;
+    text-decoration: none;
 }
 
-.home-button:disabled {
-    color: #000000;
-    opacity: 1;
-    cursor: not-allowed;
+.nav {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    font-size: 12px;
 }
 
-.home-page__privacy {
+.nav span {
+    color: #555;
+}
+
+a {
+    color: #003399;
+}
+
+.home {
+    min-height: 501px;
+    position: relative;
+}
+
+.home-actions {
     position: absolute;
-    bottom: 45px;
-    left: 55px;
+    top: 215px;
+    left: 0;
+    width: 100%;
+    text-align: center;
 }
 
-.home-button--privacy {
-    background: #dddddd;
+.button,
+button {
+    display: inline-block;
+    margin: 0 5px;
+    padding: 8px 14px;
+    border: 1px solid #444;
+    border-right-color: #111;
+    border-bottom-color: #111;
+    background: #e3e3dc;
+    color: #111;
+    font: bold 13px Verdana, Arial, sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button:active,
+button:active {
+    border-color: #111 #777 #777 #111;
+}
+
+.privacy-link {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+}
+
+.form-page {
+    width: 360px;
+    margin: 70px auto 0;
+}
+
+.form-page h1 {
+    margin: 0 0 24px;
+    font: bold 22px "Courier New", monospace;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.field {
+    margin-bottom: 14px;
+}
+
+.field label {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: bold;
+}
+
+.field input {
+    width: 100%;
+    height: 30px;
+    padding: 3px 6px;
+    border: 1px solid #555;
+    background: #fff;
+    color: #111;
+    font: 14px Verdana, Arial, sans-serif;
+}
+
+.form-page button {
+    margin: 4px 0 0;
+}
+
+.links {
+    margin-top: 24px;
+    font-size: 12px;
+}
+
+.error {
+    margin: 5px 0;
+    color: #a00000;
+    font-size: 12px;
+}
+
+.message {
+    margin: 12px 20px 0;
+    padding: 8px;
+    border: 1px solid #4f704f;
+    background: #e8f0e2;
+}
+
+.empty-page {
+    min-height: 501px;
+    padding: 20px;
+}
+
+.description {
+    text-align: center;
 }

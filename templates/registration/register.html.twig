@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Rejestracja - Wykresix{% endblock %}
+
+{% block body %}
+    <main class="form-page">
+        <h1>Rejestracja</h1>
+
+        {% for message in errors.form|default([]) %}
+            <p class="error">{{ message }}</p>
+        {% endfor %}
+
+        <form method="post" action="{{ path('app_register') }}" novalidate>
+            <input type="hidden" name="_token" value="{{ csrf_token('register') }}">
+
+            <div class="field">
+                <label for="registration_email">E-mail</label>
+                <input id="registration_email" name="email" type="email" maxlength="180" autocomplete="email" value="{{ email }}" required autofocus>
+                {% for message in errors.email|default([]) %}<p class="error">{{ message }}</p>{% endfor %}
+            </div>
+
+            <div class="field">
+                <label for="registration_password">Hasło</label>
+                <input id="registration_password" name="password" type="password" minlength="8" maxlength="4096" autocomplete="new-password" required>
+                {% for message in errors.password|default([]) %}<p class="error">{{ message }}</p>{% endfor %}
+            </div>
+
+            <div class="field">
+                <label for="registration_password_confirmation">Powtórz hasło</label>
+                <input id="registration_password_confirmation" name="password_confirmation" type="password" minlength="8" maxlength="4096" autocomplete="new-password" required>
+                {% for message in errors.password_confirmation|default([]) %}<p class="error">{{ message }}</p>{% endfor %}
+            </div>
+
+            <button type="submit">Zarejestruj</button>
+        </form>
+
+        <p class="links"><a href="{{ path('app_home') }}">Strona główna</a> | <a href="{{ path('app_login') }}">Logowanie</a></p>
+    </main>
+{% endblock %}
+

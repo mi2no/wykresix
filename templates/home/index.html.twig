@@ -3,23 +3,18 @@
 {% block title %}Wykresix{% endblock %}
 
 {% block body %}
-    <main class="home-page">
-        <h1 class="home-page__title">WYKRESIX</h1>
-
-        <section class="home-page__actions" aria-label="Dostęp do aplikacji">
-            <button class="home-button" type="button" disabled>
-                LOGOWANIE
-            </button>
-
-            <button class="home-button" type="button" disabled>
-                REJESTRACJA
-            </button>
-        </section>
-
-        <div class="home-page__privacy">
-            <button class="home-button home-button--privacy" type="button" disabled>
-                POLITYKA
-            </button>
-        </div>
+    <main class="home">
+        {% if app.user %}
+            <p>Zalogowano jako <strong>{{ app.user.userIdentifier }}</strong>.</p>
+            <p><a class="button" href="{{ path('app_logout') }}">Wyloguj</a></p>
+        {% else %}
+            <div class="home-actions">
+                <a class="button" href="{{ path('app_login') }}">Logowanie</a>
+                <a class="button" href="{{ path('app_register') }}">Rejestracja</a>
+            </div>
+        {% endif %}
+        <p class="description">Zapisywanie pomiarów i przeglądanie ich historii.</p>
+        <a class="privacy-link" href="{{ path('app_privacy') }}">Polityka prywatności</a>
     </main>
 {% endblock %}
+

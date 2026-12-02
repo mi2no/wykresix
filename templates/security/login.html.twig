@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Logowanie - Wykresix{% endblock %}
+
+{% block body %}
+    <main class="form-page">
+        <h1>Logowanie</h1>
+
+        {% if authentication_error %}
+            <p class="error">Nieprawidłowy e-mail lub hasło.</p>
+        {% endif %}
+
+        <form method="post" action="{{ path('app_login') }}">
+            <div class="field">
+                <label for="login_email">E-mail</label>
+                <input id="login_email" name="email" type="email" maxlength="180" autocomplete="email" value="{{ last_username }}" required autofocus>
+            </div>
+
+            <div class="field">
+                <label for="login_password">Hasło</label>
+                <input id="login_password" name="password" type="password" autocomplete="current-password" required>
+            </div>
+
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+            <button type="submit">Zaloguj</button>
+        </form>
+
+        <p class="links"><a href="{{ path('app_home') }}">Strona główna</a> | <a href="{{ path('app_register') }}">Rejestracja</a></p>
+    </main>
+{% endblock %}
+
