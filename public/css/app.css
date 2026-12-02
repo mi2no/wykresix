@@ -1,50 +1,55 @@
+* {
+    box-sizing: border-box;
+}
+
 html {
-    min-width: 800px;
     background: #d7d7cf;
 }
 
 body {
     margin: 0;
-    padding: 32px 0;
+    padding: 12px;
     color: #111;
     background: #d7d7cf;
     font: 14px Verdana, Arial, sans-serif;
 }
 
 .page {
-    width: 760px;
-    min-height: 560px;
+    width: 100%;
+    min-height: calc(100vh - 24px);
     margin: 0 auto;
     border: 1px solid #555;
     background: #f7f7f2;
-    box-shadow: 4px 4px 0 #999;
+    box-shadow: 3px 3px 0 #999;
 }
 
 .header {
-    height: 58px;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 20px;
+    flex-direction: column;
+    gap: 12px;
+    padding: 15px;
     border-bottom: 1px solid #777;
     background: #e8e8df;
 }
 
 .logo {
     color: #111;
-    font: bold 22px "Courier New", monospace;
-    letter-spacing: 3px;
+    font: bold 20px "Courier New", monospace;
+    letter-spacing: 2px;
     text-decoration: none;
 }
 
 .nav {
     display: flex;
-    gap: 16px;
+    flex-wrap: wrap;
+    gap: 10px 14px;
     align-items: center;
     font-size: 12px;
 }
 
 .nav span {
+    width: 100%;
+    overflow-wrap: anywhere;
     color: #555;
 }
 
@@ -53,29 +58,42 @@ a {
 }
 
 .home {
-    min-height: 501px;
+    min-height: 430px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px 70px;
     position: relative;
+    text-align: center;
+}
+
+.description {
+    max-width: 420px;
+    margin: 0 0 24px;
+    color: #444;
+    line-height: 1.5;
 }
 
 .home-actions {
-    position: absolute;
-    top: 215px;
-    left: 0;
-    width: 100%;
-    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: min(100%, 240px);
 }
 
 .button,
 button {
     display: inline-block;
-    margin: 0 5px;
-    padding: 8px 14px;
+    margin: 0;
+    padding: 10px 14px;
     border: 1px solid #444;
     border-right-color: #111;
     border-bottom-color: #111;
     background: #e3e3dc;
     color: #111;
     font: bold 13px Verdana, Arial, sans-serif;
+    text-align: center;
     text-decoration: none;
     cursor: pointer;
 }
@@ -88,15 +106,18 @@ button:active {
 .privacy-link {
     position: absolute;
     bottom: 20px;
-    left: 20px;
+    left: 16px;
 }
 
 .form-page {
-    width: 360px;
-    margin: 70px auto 0;
+    width: 100%;
+    max-width: 360px;
+    margin: 38px auto 0;
+    padding: 0 16px 40px;
 }
 
-.form-page h1 {
+.form-page h1,
+.privacy-page h1 {
     margin: 0 0 24px;
     font: bold 22px "Courier New", monospace;
     text-align: center;
@@ -115,21 +136,25 @@ button:active {
 
 .field input {
     width: 100%;
-    height: 30px;
-    padding: 3px 6px;
+    min-height: 42px;
+    padding: 7px 8px;
     border: 1px solid #555;
+    border-radius: 0;
     background: #fff;
     color: #111;
-    font: 14px Verdana, Arial, sans-serif;
+    font: 16px Verdana, Arial, sans-serif;
 }
 
 .form-page button {
-    margin: 4px 0 0;
+    width: 100%;
+    margin-top: 4px;
+    min-height: 42px;
 }
 
 .links {
     margin-top: 24px;
     font-size: 12px;
+    line-height: 1.8;
 }
 
 .error {
@@ -139,17 +164,80 @@ button:active {
 }
 
 .message {
-    margin: 12px 20px 0;
+    margin: 12px 15px 0;
     padding: 8px;
     border: 1px solid #4f704f;
     background: #e8f0e2;
 }
 
-.empty-page {
-    min-height: 501px;
-    padding: 20px;
+.privacy-page {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 36px 16px 50px;
+    line-height: 1.55;
 }
 
-.description {
-    text-align: center;
+.privacy-page h1 {
+    text-align: left;
+}
+
+.privacy-page section {
+    margin-bottom: 24px;
+}
+
+.privacy-page h2 {
+    margin: 0 0 7px;
+    font: bold 16px "Courier New", monospace;
+}
+
+.privacy-page p {
+    margin: 0;
+}
+
+@media (min-width: 600px) {
+    body {
+        padding: 24px;
+    }
+
+    .page {
+        min-height: calc(100vh - 48px);
+    }
+
+    .header {
+        min-height: 58px;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 20px;
+    }
+
+    .nav span {
+        width: auto;
+        max-width: 260px;
+    }
+
+    .home {
+        min-height: 500px;
+    }
+
+    .home-actions {
+        width: auto;
+        flex-direction: row;
+    }
+
+    .privacy-link {
+        left: 20px;
+    }
+
+    .form-page {
+        margin-top: 70px;
+        padding-inline: 0;
+    }
+}
+
+@media (min-width: 808px) {
+    .page {
+        width: 760px;
+        min-height: 560px;
+    }
 }
