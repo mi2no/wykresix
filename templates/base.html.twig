@@ -9,10 +9,11 @@
 <body>
     <div class="page">
         <header class="header">
-            <a class="logo" href="{{ path('app_home') }}">WYKRESIX</a>
+            <a class="logo" href="{{ app.user ? path('app_measurement_category_index') : path('app_home') }}">WYKRESIX</a>
 
             {% if app.user %}
                 <nav class="nav" aria-label="Nawigacja">
+                    <a href="{{ path('app_measurement_category_index') }}">Kategorie</a>
                     <span>{{ app.user.userIdentifier }}</span>
                     <a href="{{ path('app_logout') }}">Wyloguj</a>
                 </nav>
@@ -24,7 +25,23 @@
         {% endfor %}
 
         {% block body %}{% endblock %}
+
+        <button class="cookie-settings-link" type="button" data-cookie-settings>Ustawienia cookies</button>
+        <aside class="cookie-panel" data-cookie-panel hidden aria-labelledby="cookie-title" role="dialog" aria-modal="true">
+            <div class="cookie-panel__content">
+                <p class="eyebrow">Prywatność</p><h2 id="cookie-title">Ustawienia plików cookies</h2>
+                <p>Wybierz, na które kategorie plików cookies wyrażasz zgodę. Niezbędne pliki są wymagane do logowania i bezpieczeństwa aplikacji.</p>
+                <div class="consent-option"><div><strong>Niezbędne</strong><small>Sesja logowania, bezpieczeństwo i zapamiętanie decyzji.</small></div><label class="switch"><input type="checkbox" checked disabled><span></span></label></div>
+                <div class="consent-option"><div><strong>Preferencje</strong><small>Zapamiętanie dodatkowych ustawień interfejsu.</small></div><label class="switch"><input type="checkbox" data-consent="preferences"><span></span></label></div>
+                <div class="consent-option"><div><strong>Analityczne</strong><small>Anonimowe statystyki pomagające rozwijać projekt.</small></div><label class="switch"><input type="checkbox" data-consent="analytics"><span></span></label></div>
+                <div class="consent-option"><div><strong>Marketingowe</strong><small>Treści promocyjne i pomiar skuteczności kampanii.</small></div><label class="switch"><input type="checkbox" data-consent="marketing"><span></span></label></div>
+                <p class="cookie-note">ciastka prawie tak dobre jak kotlety puffersy</p>
+                <a href="{{ path('app_privacy') }}">Polityka prywatności</a>
+                <div class="cookie-actions"><button class="button button-secondary" type="button" data-cookie-action="reject">Odrzuć wszystkie</button><button class="button button-secondary" type="button" data-cookie-action="selected">Zaakceptuj wybrane</button><button class="button" type="button" data-cookie-action="accept">Zgadzam się na wszystkie</button></div>
+            </div>
+        </aside>
     </div>
+    <script src="{{ asset('js/cookie-consent.js') }}" defer></script>
 </body>
 </html>
 

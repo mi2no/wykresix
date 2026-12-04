@@ -12,6 +12,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
@@ -24,9 +25,10 @@ final class RegistrationController extends AbstractController
         UserPasswordHasherInterface $passwordHasher,
         ValidatorInterface $validator,
         EntityManagerInterface $entityManager,
+        Security $security,
     ): Response {
         if ($this->getUser() !== null) {
-            return $this->redirectToRoute('app_home');
+            return $this->redirectToRoute('app_measurement_category_index');
         }
 
         $email = '';
@@ -83,9 +85,10 @@ final class RegistrationController extends AbstractController
                 $entityManager->persist($user);
                 $entityManager->flush();
 
-                $this->addFlash('success', 'Konto zostało utworzone. Możesz się teraz zalogować.');
+                $security->login($user, 'form_login');
+                $this->addFlash('success', 'Konto zostało utworzone. Jesteś zalogowany.');
 
-                return $this->redirectToRoute('app_login');
+                return $this->redirectToRoute('app_measurement_category_index');
             }
         }
 

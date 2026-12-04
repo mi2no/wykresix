@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+{% block title %}Kategorie pomiarów | Wykresix{% endblock %}
+{% block body %}
+<main class="content-page categories-page">
+    <div class="page-heading"><div><p class="eyebrow">Twoje dane</p><h1>Kategorie pomiarów</h1></div></div>
+
+    {% for message in app.flashes('error') %}<p class="message message-error">{{ message }}</p>{% endfor %}
+
+    <section class="category-grid" aria-label="Lista kategorii">
+        {% for category in categories %}
+            <article class="category-card" data-category-card>
+                <div class="category-view" data-category-view>
+                    <div class="category-card__header"><h2>{{ category.name }}</h2>{% if category.unit %}<span class="category-unit">{{ category.unit }}</span>{% endif %}</div>
+                    <p class="category-description">{{ category.description ?: 'Bez opisu.' }}</p>
+                    <div class="category-actions">
+                        <button class="button button-small" type="button">Otwórz</button>
+                        <button class="button button-small button-secondary" type="button" data-edit-category>Edytuj</button>
+                        <form method="post" action="{{ path('app_measurement_category_delete', {id: category.id}) }}" onsubmit="return confirm('Usunąć kategorię wraz ze wszystkimi powiązanymi danymi?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('category_delete_' ~ category.id) }}">
+                            <button class="button button-small button-danger" type="submit">Usuń</button>
+                        </form>
+                    </div>
+                </div>
+                <form class="category-edit-form" method="post" action="{{ path('app_measurement_category_update', {id: category.id}) }}" data-category-edit hidden>
+                    <input type="hidden" name="_token" value="{{ csrf_token('category_edit_' ~ category.id) }}">
+                    <label>Nazwa<input name="name" maxlength="255" required value="{{ category.name }}"></label>
+                    <label>Jednostka<input name="unit" maxlength="50" value="{{ category.unit }}"></label>
+                    <label>Opis<textarea name="description" maxlength="1000" rows="3">{{ category.description }}</textarea></label>
+                    <div class="category-actions"><button class="button button-small" type="submit">Zapisz</button><button class="button button-small button-secondary" type="button" data-cancel-edit>Anuluj</button></div>
+                </form>
+            </article>
+        {% else %}
+            <p class="empty-list">Nie masz jeszcze żadnych kategorii. Dodaj pierwszą poniżej.</p>
+        {% endfor %}
+    </section>
+
+    <section class="category-add" aria-labelledby="add-category-title">
+        <button class="add-category-button" type="button" data-toggle-create aria-expanded="{{ createErrors ? 'true' : 'false' }}" aria-controls="category-create-form">+</button>
+        <form id="category-create-form" class="category-create-form" method="post" action="{{ path('app_measurement_category_create') }}" {% if not createErrors %}hidden{% endif %}>
+            <h2 id="add-category-title">Dodaj kategorię</h2>
+            {% for error in createErrors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            <input type="hidden" name="_token" value="{{ csrf_token('category_create') }}">
+            <div class="form-row"><label>Nazwa<input name="name" maxlength="255" required value="{{ createData.name }}"></label><label>Jednostka<input name="unit" maxlength="50" value="{{ createData.unit }}"></label></div>
+            <label>Opis<textarea name="description" maxlength="1000" rows="3">{{ createData.description }}</textarea></label>
+            <div class="category-actions"><button class="button" type="submit">Dodaj kategorię</button><button class="button button-secondary" type="button" data-cancel-create>Anuluj</button></div>
+        </form>
+    </section>
+</main>
+<script src="{{ asset('js/categories.js') }}" defer></script>
+{% endblock %}
