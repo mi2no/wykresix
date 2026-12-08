@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\MeasurementCategory;
-use App\Entity\User;
 use App\Repository\MeasurementCategoryRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -18,6 +17,8 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 #[Route('/categories')]
 final class MeasurementCategoryController extends AbstractController
 {
+    use UserDataAccessTrait;
+
     #[Route('', name: 'app_measurement_category_index', methods: ['GET'])]
     public function index(MeasurementCategoryRepository $repository): Response
     {
@@ -63,7 +64,7 @@ final class MeasurementCategoryController extends AbstractController
     #[Route('/{id}/edit', name: 'app_measurement_category_update', methods: ['POST'])]
     public function update(MeasurementCategory $category, Request $request, ValidatorInterface $validator, EntityManagerInterface $entityManager): Response
     {
-        $this->assertOwner($category);
+        $this->assertCategoryOwner($category);
         $this->denyInvalidCsrf('category_edit_'.$category->getId(), (string) $request->request->get('_token'));
         $data = $this->categoryData($request);
         $errors = $this->validateData($data, $validator);
@@ -87,37 +88,13 @@ final class MeasurementCategoryController extends AbstractController
     #[Route('/{id}/delete', name: 'app_measurement_category_delete', methods: ['POST'])]
     public function delete(MeasurementCategory $category, Request $request, EntityManagerInterface $entityManager): Response
     {
-        $this->assertOwner($category);
+        $this->assertCategoryOwner($category);
         $this->denyInvalidCsrf('category_delete_'.$category->getId(), (string) $request->request->get('_token'));
         $entityManager->remove($category);
         $entityManager->flush();
         $this->addFlash('success', 'Kategoria i powiązane z nią dane zostały usunięte.');
 
         return $this->redirectToRoute('app_measurement_category_index');
-    }
-
-    private function requireUser(): User
-    {
-        $this->denyAccessUnlessGranted('ROLE_USER');
-        $user = $this->getUser();
-        if (!$user instanceof User) {
-            throw $this->createAccessDeniedException();
-        }
-        return $user;
-    }
-
-    private function assertOwner(MeasurementCategory $category): void
-    {
-        if ($category->getUser() !== $this->requireUser()) {
-            throw $this->createNotFoundException();
-        }
-    }
-
-    private function denyInvalidCsrf(string $id, string $token): void
-    {
-        if (!$this->isCsrfTokenValid($id, $token)) {
-            throw $this->createAccessDeniedException('Nieprawidłowy token CSRF.');
-        }
     }
 
     private function categoryData(Request $request): array
@@ -132,8 +109,8 @@ final class MeasurementCategoryController extends AbstractController
     private function validateData(array $data, ValidatorInterface $validator): array
     {
         $constraints = new Assert\Collection([
-            'name' => [new Assert\NotBlank(message: 'Nazwa kategorii jest wymagana.'), new Assert\Length(max: 255, maxMessage: 'Nazwa może mieć maksymalnie 255 znaków.')],
-            'unit' => [new Assert\Length(max: 50, maxMessage: 'Jednostka może mieć maksymalnie 50 znaków.')],
+            'name' => [new Assert\NotBlank(message: 'Nazwa kategorii jest wymagana.'), new Assert\Length(max: 100, maxMessage: 'Nazwa może mieć maksymalnie 100 znaków.')],
+            'unit' => [new Assert\Length(max: 30, maxMessage: 'Jednostka może mieć maksymalnie 30 znaków.')],
             'description' => [new Assert\Length(max: 1000, maxMessage: 'Opis może mieć maksymalnie 1000 znaków.')],
         ]);
         return array_map(static fn ($violation) => $violation->getMessage(), iterator_to_array($validator->validate($data, $constraints)));

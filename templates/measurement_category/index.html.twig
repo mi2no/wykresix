@@ -1,8 +1,9 @@
 {% extends 'base.html.twig' %}
 {% block title %}Kategorie pomiarów | Wykresix{% endblock %}
+{% block back %}<a href="{{ path('app_logout') }}">&larr; Wyloguj</a>{% endblock %}
 {% block body %}
 <main class="content-page categories-page">
-    <div class="page-heading"><div><p class="eyebrow">Twoje dane</p><h1>Kategorie pomiarów</h1></div></div>
+    <h1 class="page-title">Kategorie pomiarów</h1>
 
     {% for message in app.flashes('error') %}<p class="message message-error">{{ message }}</p>{% endfor %}
 
@@ -13,20 +14,20 @@
                     <div class="category-card__header"><h2>{{ category.name }}</h2>{% if category.unit %}<span class="category-unit">{{ category.unit }}</span>{% endif %}</div>
                     <p class="category-description">{{ category.description ?: 'Bez opisu.' }}</p>
                     <div class="category-actions">
-                        <button class="button button-small" type="button">Otwórz</button>
-                        <button class="button button-small button-secondary" type="button" data-edit-category>Edytuj</button>
+                        <a class="button button-small" href="{{ path('app_measurement_index', {id: category.id}) }}">Otwórz</a>
+                        <button class="button button-small" type="button" data-edit-category>Edytuj</button>
                         <form method="post" action="{{ path('app_measurement_category_delete', {id: category.id}) }}" onsubmit="return confirm('Usunąć kategorię wraz ze wszystkimi powiązanymi danymi?');">
                             <input type="hidden" name="_token" value="{{ csrf_token('category_delete_' ~ category.id) }}">
-                            <button class="button button-small button-danger" type="submit">Usuń</button>
+                            <button class="button button-small" type="submit">Usuń</button>
                         </form>
                     </div>
                 </div>
                 <form class="category-edit-form" method="post" action="{{ path('app_measurement_category_update', {id: category.id}) }}" data-category-edit hidden>
                     <input type="hidden" name="_token" value="{{ csrf_token('category_edit_' ~ category.id) }}">
-                    <label>Nazwa<input name="name" maxlength="255" required value="{{ category.name }}"></label>
-                    <label>Jednostka<input name="unit" maxlength="50" value="{{ category.unit }}"></label>
+                    <label>Nazwa<input name="name" maxlength="100" required value="{{ category.name }}"></label>
+                    <label>Jednostka<input name="unit" maxlength="30" value="{{ category.unit }}"></label>
                     <label>Opis<textarea name="description" maxlength="1000" rows="3">{{ category.description }}</textarea></label>
-                    <div class="category-actions"><button class="button button-small" type="submit">Zapisz</button><button class="button button-small button-secondary" type="button" data-cancel-edit>Anuluj</button></div>
+                    <div class="category-actions"><button class="button button-small" type="submit">Zapisz</button><button class="button button-small" type="button" data-cancel-edit>Anuluj</button></div>
                 </form>
             </article>
         {% else %}
@@ -34,17 +35,19 @@
         {% endfor %}
     </section>
 
-    <section class="category-add" aria-labelledby="add-category-title">
-        <button class="add-category-button" type="button" data-toggle-create aria-expanded="{{ createErrors ? 'true' : 'false' }}" aria-controls="category-create-form">+</button>
-        <form id="category-create-form" class="category-create-form" method="post" action="{{ path('app_measurement_category_create') }}" {% if not createErrors %}hidden{% endif %}>
-            <h2 id="add-category-title">Dodaj kategorię</h2>
-            {% for error in createErrors %}<p class="field-error">{{ error }}</p>{% endfor %}
-            <input type="hidden" name="_token" value="{{ csrf_token('category_create') }}">
-            <div class="form-row"><label>Nazwa<input name="name" maxlength="255" required value="{{ createData.name }}"></label><label>Jednostka<input name="unit" maxlength="50" value="{{ createData.unit }}"></label></div>
-            <label>Opis<textarea name="description" maxlength="1000" rows="3">{{ createData.description }}</textarea></label>
-            <div class="category-actions"><button class="button" type="submit">Dodaj kategorię</button><button class="button button-secondary" type="button" data-cancel-create>Anuluj</button></div>
-        </form>
-    </section>
+    <form class="add-row" method="post" action="{{ path('app_measurement_category_create') }}" aria-labelledby="add-category-title">
+        <h2 id="add-category-title" class="visually-hidden">Dodaj kategorię</h2>
+        <input type="hidden" name="_token" value="{{ csrf_token('category_create') }}">
+        <button class="circle-button" type="submit" title="Dodaj kategorię" aria-label="Dodaj kategorię">+</button>
+        <div class="add-fields">
+            {% for error in createErrors %}<p class="error">{{ error }}</p>{% endfor %}
+            <div class="add-fields__row">
+                <label><span class="visually-hidden">Nazwa</span><input name="name" maxlength="100" required placeholder="Nazwa" value="{{ createData.name }}"></label>
+                <label><span class="visually-hidden">Jednostka</span><input name="unit" maxlength="30" placeholder="Jednostka" value="{{ createData.unit }}"></label>
+            </div>
+            <label><span class="visually-hidden">Opis</span><textarea name="description" maxlength="1000" rows="3" placeholder="Opis (opcjonalnie)">{{ createData.description }}</textarea></label>
+        </div>
+    </form>
 </main>
 <script src="{{ asset('js/categories.js') }}" defer></script>
 {% endblock %}

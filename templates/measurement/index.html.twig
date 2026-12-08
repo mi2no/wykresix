@@ -1,0 +1,112 @@
+{% extends 'base.html.twig' %}
+{% block title %}Pomiary - {{ category.name }} | Wykresix{% endblock %}
+{% block back %}<a href="{{ path('app_measurement_category_index') }}">&larr; Kategorie</a>{% endblock %}
+{% block body %}
+{% set routeParams = {id: category.id}|merge(filterQuery) %}
+<main class="content-page measurements-page">
+    <h1 class="page-title">Pomiary</h1>
+    <p class="page-subtitle">{{ category.name }}{% if category.unit %} <span class="category-unit">{{ category.unit }}</span>{% endif %}</p>
+
+    {% for message in app.flashes('error') %}<p class="message message-error">{{ message }}</p>{% endfor %}
+
+    <div class="toolbar">
+        <form class="add-row" method="post" action="{{ path('app_measurement_create', routeParams) }}" novalidate aria-labelledby="add-measurement-title">
+            <h2 id="add-measurement-title" class="visually-hidden">Dodaj pomiar</h2>
+            <input type="hidden" name="_token" value="{{ csrf_token('measurement_create_' ~ category.id) }}">
+            <button class="circle-button" type="submit" title="Dodaj pomiar" aria-label="Dodaj pomiar">+</button>
+            <div class="add-fields">
+                <label>
+                    <span class="visually-hidden">Data i godzina pomiaru</span>
+                    <input name="measured_at" type="datetime-local" min="1900-01-01T00:00" max="2100-12-31T23:59" value="{{ createData.measured_at }}" required>
+                </label>
+                {% for message in createErrors.measured_at|default([]) %}<p class="error">{{ message }}</p>{% endfor %}
+                <label>
+                    <span class="visually-hidden">Wartość</span>
+                    <input name="value" type="text" inputmode="decimal" maxlength="20" placeholder="Wartość{{ category.unit ? ' (' ~ category.unit ~ ')' }}" value="{{ createData.value }}" required>
+                </label>
+                {% for message in createErrors.value|default([]) %}<p class="error">{{ message }}</p>{% endfor %}
+            </div>
+        </form>
+
+        <div class="toolbar-actions">
+            <button class="button" type="button" disabled title="Wykres będzie dostępny w kolejnym etapie">Wykres</button>
+            <a class="button" href="{{ path('app_goal_index', {id: category.id}) }}">Cel</a>
+        </div>
+    </div>
+
+    <form class="filter-row" method="get" action="{{ path('app_measurement_index', {id: category.id}) }}">
+        <span class="filter-row__label">Filtr</span>
+        <input type="hidden" name="sort" value="{{ filters.sort }}">
+        <label><span class="visually-hidden">Od daty</span><input name="from" type="date" value="{{ filters.from }}" title="Od"></label>
+        <label><span class="visually-hidden">Do daty</span><input name="to" type="date" value="{{ filters.to }}" title="Do"></label>
+        <button class="button button-small" type="submit">Filtruj</button>
+        {% if filterQuery.from is defined or filterQuery.to is defined %}<a class="button button-small" href="{{ path('app_measurement_index', {id: category.id, sort: filters.sort}) }}">Wyczyść</a>{% endif %}
+    </form>
+    {% for message in filterErrors.from|default([])|merge(filterErrors.to|default([])) %}<p class="error">{{ message }}</p>{% endfor %}
+    {% if filterErrors %}<p class="message message-error">Filtr zawiera błędy, wyświetlono wszystkie pomiary.</p>{% endif %}
+
+    {% if measurements %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th scope="col">
+                            <a href="{{ path('app_measurement_index', routeParams|merge({sort: filters.sort == 'asc' ? 'desc' : 'asc'})) }}" title="Zmień kolejność sortowania">Data {{ filters.sort == 'asc' ? '▲' : '▼' }}</a>
+                        </th>
+                        <th scope="col">Wartość</th>
+                        <th scope="col">Akcje</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for measurement in measurements %}
+                        {% set isEditing = editId == measurement.id %}
+                        <tr data-measurement-view="{{ measurement.id }}" {% if isEditing %}hidden{% endif %}>
+                            <td>{{ measurement.measuredAt|date('Y-m-d H:i') }}</td>
+                            <td class="numeric">{{ measurement.value|decimal }}{% if category.unit %} <span class="muted">{{ category.unit }}</span>{% endif %}</td>
+                            <td>
+                                <div class="row-actions">
+                                    <button class="button button-small" type="button" data-edit-measurement="{{ measurement.id }}">Edytuj</button>
+                                    <form method="post" action="{{ path('app_measurement_delete', {id: measurement.id}|merge(filterQuery)) }}" onsubmit="return confirm('Usunąć ten pomiar?');">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('measurement_delete_' ~ measurement.id) }}">
+                                        <button class="button button-small" type="submit">Usuń</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="edit-row" data-measurement-edit="{{ measurement.id }}" {% if not isEditing %}hidden{% endif %}>
+                            <td colspan="3">
+                                <form class="stack-form" method="post" action="{{ path('app_measurement_update', {id: measurement.id}|merge(filterQuery)) }}" novalidate>
+                                    <input type="hidden" name="_token" value="{{ csrf_token('measurement_edit_' ~ measurement.id) }}">
+                                    <div class="form-row form-row--even">
+                                        <div class="field">
+                                            <label for="edit_{{ measurement.id }}_measured_at">Data i godzina</label>
+                                            <input id="edit_{{ measurement.id }}_measured_at" name="measured_at" type="datetime-local" min="1900-01-01T00:00" max="2100-12-31T23:59" required
+                                                   value="{{ isEditing ? editData.measured_at : measurement.measuredAt|date('Y-m-d\\TH:i') }}">
+                                            {% if isEditing %}{% for message in editErrors.measured_at|default([]) %}<p class="error">{{ message }}</p>{% endfor %}{% endif %}
+                                        </div>
+                                        <div class="field">
+                                            <label for="edit_{{ measurement.id }}_value">Wartość{% if category.unit %} ({{ category.unit }}){% endif %}</label>
+                                            <input id="edit_{{ measurement.id }}_value" name="value" type="text" inputmode="decimal" maxlength="20" required
+                                                   value="{{ isEditing ? editData.value : measurement.value|decimal }}">
+                                            {% if isEditing %}{% for message in editErrors.value|default([]) %}<p class="error">{{ message }}</p>{% endfor %}{% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="row-actions">
+                                        <button class="button button-small" type="submit">Zapisz</button>
+                                        <button class="button button-small" type="button" data-cancel-measurement="{{ measurement.id }}">Anuluj</button>
+                                    </div>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% elseif isFiltered %}
+        <p class="empty-list">Brak pomiarów w wybranym przedziale dat.</p>
+    {% else %}
+        <p class="empty-list">Brak pomiarów w tej kategorii. Wpisz datę i wartość, a następnie naciśnij „+”.</p>
+    {% endif %}
+</main>
+<script src="{{ asset('js/measurements.js') }}" defer></script>
+{% endblock %}

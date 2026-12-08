@@ -3,7 +3,9 @@
 namespace App\Repository;
 
 use App\Entity\Measurement;
+use App\Entity\MeasurementCategory;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -16,28 +18,37 @@ class MeasurementRepository extends ServiceEntityRepository
         parent::__construct($registry, Measurement::class);
     }
 
-//    /**
-//     * @return Measurement[] Returns an array of Measurement objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('m')
-//            ->andWhere('m.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('m.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
+    /**
+     * Pomiary danej kategorii posortowane po dacie, opcjonalnie zawężone do przedziału dat (włącznie z obiema granicami).
+     *
+     * @param 'ASC'|'DESC' $order
+     *
+     * @return Measurement[]
+     */
+    public function findForCategory(
+        MeasurementCategory $category,
+        ?\DateTimeImmutable $from = null,
+        ?\DateTimeImmutable $to = null,
+        string $order = 'DESC',
+    ): array {
+        $order = $order === 'ASC' ? 'ASC' : 'DESC';
 
-//    public function findOneBySomeField($value): ?Measurement
-//    {
-//        return $this->createQueryBuilder('m')
-//            ->andWhere('m.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+        $qb = $this->createQueryBuilder('m')
+            ->andWhere('m.category = :category')
+            ->setParameter('category', $category)
+            ->orderBy('m.measuredAt', $order)
+            ->addOrderBy('m.id', $order);
+
+        if ($from !== null) {
+            $qb->andWhere('m.measuredAt >= :from')
+                ->setParameter('from', $from->setTime(0, 0), Types::DATETIME_IMMUTABLE);
+        }
+
+        if ($to !== null) {
+            $qb->andWhere('m.measuredAt < :to')
+                ->setParameter('to', $to->setTime(0, 0)->modify('+1 day'), Types::DATETIME_IMMUTABLE);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
 }

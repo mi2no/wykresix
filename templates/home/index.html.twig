@@ -4,17 +4,12 @@
 
 {% block body %}
     <main class="home">
-        {% if app.user %}
-            <p>Zalogowano jako <strong>{{ app.user.userIdentifier }}</strong>.</p>
-            <p><a class="button" href="{{ path('app_logout') }}">Wyloguj</a></p>
-        {% else %}
-            <div class="home-actions">
-                <a class="button" href="{{ path('app_login') }}">Logowanie</a>
-                <a class="button" href="{{ path('app_register') }}">Rejestracja</a>
-            </div>
-        {% endif %}
-        <p class="description">Zapisywanie pomiarów i przeglądanie ich historii.</p>
-        <a class="privacy-link" href="{{ path('app_privacy') }}">Polityka prywatności</a>
+        <h1 class="home-title">Wykresix</h1>
+        <p class="description">Zapisuj własne pomiary, przeglądaj ich historię i śledź postęp w osiąganiu celów.</p>
+        <div class="home-actions">
+            <a class="button" href="{{ path('app_login') }}">Logowanie</a>
+            <a class="button" href="{{ path('app_register') }}">Rejestracja</a>
+        </div>
+        <a class="button privacy-link" href="{{ path('app_privacy') }}">Polityka</a>
     </main>
 {% endblock %}
-

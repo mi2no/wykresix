@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+{% block title %}Cel - {{ category.name }} | Wykresix{% endblock %}
+{% block back %}<a href="{{ path('app_measurement_index', {id: category.id}) }}">&larr; Pomiary</a>{% endblock %}
+{% block body %}
+<main class="content-page goal-page">
+    <h1 class="page-title">Cel</h1>
+    <p class="page-subtitle">{{ category.name }}{% if category.unit %} <span class="category-unit">{{ category.unit }}</span>{% endif %}</p>
+
+    {% for message in app.flashes('error') %}<p class="message message-error">{{ message }}</p>{% endfor %}
+
+    {% if goal %}
+        <section class="goal-box" aria-label="Cel">
+            <p class="goal-box__value">Cel: {{ goal.targetValue|decimal }}{% if category.unit %} {{ category.unit }}{% endif %}</p>
+            <p class="goal-box__date">Data: {{ goal.targetDate ? goal.targetDate|date('Y-m-d') : 'bez terminu' }}</p>
+            <p class="muted">Kierunek: {{ goal.direction == 'decrease' ? 'spadek' : 'wzrost' }}</p>
+        </section>
+    {% else %}
+        <form class="goal-box stack-form" method="post" action="{{ path('app_goal_index', {id: category.id}) }}" novalidate>
+            <h2>Ustaw cel</h2>
+            <input type="hidden" name="_token" value="{{ csrf_token('goal_create_' ~ category.id) }}">
+
+            <div class="field">
+                <label for="goal_target_value">Wartość docelowa{% if category.unit %} ({{ category.unit }}){% endif %}</label>
+                <input id="goal_target_value" name="target_value" type="text" inputmode="decimal" maxlength="20" value="{{ data.target_value }}" required>
+                {% for message in errors.target_value|default([]) %}<p class="error">{{ message }}</p>{% endfor %}
+            </div>
+
+            <fieldset class="field choice-group">
+                <legend>Kierunek</legend>
+                {% for value, label in directions %}
+                    <label class="choice"><input type="radio" name="direction" value="{{ value }}" {{ data.direction == value ? 'checked' }}> {{ label }}</label>
+                {% endfor %}
+                {% for message in errors.direction|default([]) %}<p class="error">{{ message }}</p>{% endfor %}
+            </fieldset>
+
+            <div class="field">
+                <label for="goal_target_date">Data osiągnięcia celu (opcjonalnie)</label>
+                <input id="goal_target_date" name="target_date" type="date" min="1900-01-01" max="2100-12-31" value="{{ data.target_date }}">
+                {% for message in errors.target_date|default([]) %}<p class="error">{{ message }}</p>{% endfor %}
+            </div>
+
+            <button class="button" type="submit">Zapisz cel</button>
+        </form>
+    {% endif %}
+</main>
+{% endblock %}

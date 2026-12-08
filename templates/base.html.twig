@@ -8,17 +8,8 @@
 </head>
 <body>
     <div class="page">
-        <header class="header">
-            <a class="logo" href="{{ app.user ? path('app_measurement_category_index') : path('app_home') }}">WYKRESIX</a>
-
-            {% if app.user %}
-                <nav class="nav" aria-label="Nawigacja">
-                    <a href="{{ path('app_measurement_category_index') }}">Kategorie</a>
-                    <span>{{ app.user.userIdentifier }}</span>
-                    <a href="{{ path('app_logout') }}">Wyloguj</a>
-                </nav>
-            {% endif %}
-        </header>
+        {# Zgodnie z makietami: zamiast paska nagłówka każda strona ma link powrotu w lewym górnym rogu. #}
+        {% if block('back') is defined %}<nav class="back-link" aria-label="Nawigacja">{{ block('back') }}</nav>{% endif %}
 
         {% for message in app.flashes('success') %}
             <p class="message">{{ message }}</p>
