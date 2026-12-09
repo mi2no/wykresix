@@ -41,6 +41,42 @@ final class MeasurementController extends AbstractController
         return $this->renderCategoryPage($category, $request);
     }
 
+    /**
+     * Wykres pomiarów kategorii w czasie, z opcjonalnym zawężeniem do przedziału dat i linią celu.
+     */
+    #[Route('/categories/{id}/chart', name: 'app_measurement_chart', requirements: ['id' => '\d+'], methods: ['GET'])]
+    public function chart(MeasurementCategory $category, Request $request): Response
+    {
+        $this->assertCategoryOwner($category);
+
+        [$filters, $filterErrors, $from, $to] = $this->filters($request);
+        $isFiltered = $filterErrors === [] && ($from !== null || $to !== null);
+        $measurements = $this->measurementRepository->findForCategory(
+            $category,
+            $isFiltered ? $from : null,
+            $isFiltered ? $to : null,
+            'ASC',
+        );
+
+        $points = array_map(static fn (Measurement $m): array => [
+            't' => $m->getMeasuredAt()->format('Y-m-d\TH:i:s'),
+            'v' => (float) $m->getValue(),
+        ], $measurements);
+
+        $goal = $category->getGoal();
+
+        return $this->render('measurement/chart.html.twig', [
+            'category' => $category,
+            'points' => $points,
+            'goal' => $goal,
+            'goalValue' => $goal !== null ? (float) $goal->getTargetValue() : null,
+            'filters' => $filters,
+            'filterQuery' => $this->filterQuery($request),
+            'filterErrors' => $filterErrors,
+            'isFiltered' => $isFiltered,
+        ]);
+    }
+
     #[Route('/categories/{id}/measurements/new', name: 'app_measurement_create', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function create(MeasurementCategory $category, Request $request): Response
     {
