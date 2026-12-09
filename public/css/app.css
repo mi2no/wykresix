@@ -788,3 +788,19 @@ textarea:focus {
         height: 400px;
     }
 }
+
+.chart__controls {
+    display: flex;
+    gap: 6px;
+    justify-content: flex-end;
+    margin-bottom: 8px;
+}
+
+.chart__controls .button-small {
+    min-width: 32px;
+}
+
+.chart__hint {
+    display: block;
+    margin-bottom: 2px;
+}

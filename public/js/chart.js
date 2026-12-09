@@ -61,7 +61,17 @@
         });
     }
 
-    new Chart(canvas, {
+    // Wtyczka zoom (UMD) rejestruje się sama, ale jawna rejestracja jest bezpieczna i nie dubluje jej.
+    if (window.ChartZoom) Chart.register(window.ChartZoom);
+
+    const zoomButtons = figure.querySelectorAll('[data-chart-zoom]');
+    const resetButton = figure.querySelector('[data-chart-zoom="reset"]');
+    const canZoom = points.length > 1;
+    const syncResetButton = ({ chart }) => {
+        if (resetButton) resetButton.disabled = !chart.isZoomedOrPanned();
+    };
+
+    const chart = new Chart(canvas, {
         type: 'line',
         data: { datasets },
         options: {
@@ -98,6 +108,23 @@
             },
             plugins: {
                 legend: { display: false },
+                // Przybliżanie i przesuwanie tylko w osi czasu; oś Y dopasowuje się do widocznych pomiarów.
+                zoom: {
+                    limits: {
+                        x: { min: 'original', max: 'original', minRange: 60 * 60 * 1000 },
+                    },
+                    pan: {
+                        enabled: canZoom,
+                        mode: 'x',
+                        onPanComplete: syncResetButton,
+                    },
+                    zoom: {
+                        mode: 'x',
+                        wheel: { enabled: canZoom, modifierKey: 'ctrl', speed: 0.15 },
+                        pinch: { enabled: canZoom },
+                        onZoomComplete: syncResetButton,
+                    },
+                },
                 tooltip: {
                     filter: (item) => !item.dataset.isGoal,
                     backgroundColor: '#fff',
@@ -119,4 +146,22 @@
             },
         },
     });
+
+    // Przyciski +, − i "Cały zakres" (dostępne także z klawiatury).
+    zoomButtons.forEach((button) => {
+        if (!canZoom) {
+            button.disabled = true;
+            return;
+        }
+        button.addEventListener('click', () => {
+            const action = button.dataset.chartZoom;
+            if (action === 'in') chart.zoom(1.5);
+            else if (action === 'out') chart.zoom(1 / 1.5);
+            else chart.resetZoom();
+            syncResetButton({ chart });
+        });
+    });
+
+    // Przy jednym pomiarze nie ma czego przybliżać - ukrywamy podpowiedź o gestach.
+    if (!canZoom) figure.querySelector('.chart__hint')?.setAttribute('hidden', '');
 })();

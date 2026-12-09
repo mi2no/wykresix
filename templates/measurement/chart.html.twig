@@ -22,10 +22,16 @@
                 data-points="{{ points|json_encode }}"
                 data-unit="{{ category.unit }}"
                 {% if goalValue is not null %}data-goal="{{ goalValue }}"{% endif %}>
+            <div class="chart__controls" role="group" aria-label="Powiększenie wykresu">
+                <button class="button button-small" type="button" data-chart-zoom="in" title="Przybliż" aria-label="Przybliż">+</button>
+                <button class="button button-small" type="button" data-chart-zoom="out" title="Oddal" aria-label="Oddal">&minus;</button>
+                <button class="button button-small" type="button" data-chart-zoom="reset" disabled>Cały zakres</button>
+            </div>
             <div class="chart__plot">
                 <canvas data-chart-canvas role="img" aria-label="Wykres wartości pomiarów w czasie dla kategorii {{ category.name }}"></canvas>
             </div>
             <figcaption class="chart__caption muted">
+                <span class="chart__hint">Ctrl + kółko myszy przybliża, przeciąganie myszą przesuwa wykres.</span>
                 {{ points|length }} {{ points|length == 1 ? 'pomiar' : (points|length % 10 in 2..4 and points|length % 100 not in 12..14 ? 'pomiary' : 'pomiarów') }}
                 {%- if goal %} · linia przerywana: cel {{ goal.targetValue|decimal }}{% if category.unit %} {{ category.unit }}{% endif %}{% endif %}
             </figcaption>
@@ -40,6 +46,8 @@
 {% if points %}
     <script src="{{ asset('js/vendor/chart.umd.min.js') }}" defer></script>
     <script src="{{ asset('js/vendor/chartjs-adapter-date-fns.bundle.min.js') }}" defer></script>
+    <script src="{{ asset('js/vendor/hammer.min.js') }}" defer></script>
+    <script src="{{ asset('js/vendor/chartjs-plugin-zoom.min.js') }}" defer></script>
     <script src="{{ asset('js/chart.js') }}" defer></script>
 {% endif %}
 {% endblock %}
