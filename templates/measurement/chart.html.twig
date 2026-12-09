@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+{% block title %}Wykres - {{ category.name }} | Wykresix{% endblock %}
+{% block back %}<a href="{{ path('app_measurement_index', {id: category.id}|merge(filterQuery)) }}">&larr; Pomiary</a>{% endblock %}
+{% block body %}
+<main class="content-page chart-page">
+    <h1 class="page-title">Wykres</h1>
+    <p class="page-subtitle">{{ category.name }}{% if category.unit %} <span class="category-unit">{{ category.unit }}</span>{% endif %}</p>
+
+    <form class="filter-row" method="get" action="{{ path('app_measurement_chart', {id: category.id}) }}">
+        <span class="filter-row__label">Filtr</span>
+        <label><span class="visually-hidden">Od daty</span><input name="from" type="date" value="{{ filters.from }}" title="Od"></label>
+        <label><span class="visually-hidden">Do daty</span><input name="to" type="date" value="{{ filters.to }}" title="Do"></label>
+        <button class="button button-small" type="submit">Filtruj</button>
+        {% if filterQuery.from is defined or filterQuery.to is defined %}<a class="button button-small" href="{{ path('app_measurement_chart', {id: category.id}) }}">Wyczyść</a>{% endif %}
+    </form>
+    {% for message in filterErrors.from|default([])|merge(filterErrors.to|default([])) %}<p class="error">{{ message }}</p>{% endfor %}
+    {% if filterErrors %}<p class="message message-error">Filtr zawiera błędy, wyświetlono wszystkie pomiary.</p>{% endif %}
+
+    {% if points %}
+        <figure class="chart"
+                data-chart
+                data-points="{{ points|json_encode }}"
+                data-unit="{{ category.unit }}"
+                {% if goalValue is not null %}data-goal="{{ goalValue }}"{% endif %}>
+            <div class="chart__controls" role="group" aria-label="Powiększenie wykresu">
+                <button class="button button-small" type="button" data-chart-zoom="in" title="Przybliż" aria-label="Przybliż">+</button>
+                <button class="button button-small" type="button" data-chart-zoom="out" title="Oddal" aria-label="Oddal">&minus;</button>
+                <button class="button button-small" type="button" data-chart-zoom="reset" disabled>Cały zakres</button>
+            </div>
+            <div class="chart__plot">
+                <canvas data-chart-canvas role="img" aria-label="Wykres wartości pomiarów w czasie dla kategorii {{ category.name }}"></canvas>
+            </div>
+            <figcaption class="chart__caption muted">
+                <span class="chart__hint">Ctrl + kółko myszy przybliża, przeciąganie myszą przesuwa wykres.</span>
+                {{ points|length }} {{ points|length == 1 ? 'pomiar' : (points|length % 10 in 2..4 and points|length % 100 not in 12..14 ? 'pomiary' : 'pomiarów') }}
+                {%- if goal %} · linia przerywana: cel {{ goal.targetValue|decimal }}{% if category.unit %} {{ category.unit }}{% endif %}{% endif %}
+            </figcaption>
+        </figure>
+        <noscript><p class="message message-error">Wykres wymaga włączonej obsługi JavaScript. Wartości znajdziesz na liście pomiarów.</p></noscript>
+    {% elseif isFiltered %}
+        <p class="empty-list">Brak pomiarów w wybranym przedziale dat.</p>
+    {% else %}
+        <p class="empty-list">Brak pomiarów w tej kategorii. Dodaj je na <a href="{{ path('app_measurement_index', {id: category.id}) }}">liście pomiarów</a>.</p>
+    {% endif %}
+</main>
+{% if points %}
+    <script src="{{ asset('js/vendor/chart.umd.min.js') }}" defer></script>
+    <script src="{{ asset('js/vendor/chartjs-adapter-date-fns.bundle.min.js') }}" defer></script>
+    <script src="{{ asset('js/vendor/hammer.min.js') }}" defer></script>
+    <script src="{{ asset('js/vendor/chartjs-plugin-zoom.min.js') }}" defer></script>
+    <script src="{{ asset('js/chart.js') }}" defer></script>
+{% endif %}
+{% endblock %}

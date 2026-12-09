@@ -759,3 +759,48 @@ textarea:focus {
 .categories-page .page-title {
     margin-bottom: 26px;
 }
+
+/* Wykres */
+.chart {
+    margin: 0;
+    padding: 12px 10px 10px;
+    border: var(--border);
+    background: #fff;
+}
+
+.chart__plot {
+    position: relative;
+    height: 300px;
+}
+
+.chart__caption {
+    margin-top: 10px;
+    font-size: 12px;
+    text-align: center;
+}
+
+@media (min-width: 600px) {
+    .chart {
+        padding: 16px 18px 12px;
+    }
+
+    .chart__plot {
+        height: 400px;
+    }
+}
+
+.chart__controls {
+    display: flex;
+    gap: 6px;
+    justify-content: flex-end;
+    margin-bottom: 8px;
+}
+
+.chart__controls .button-small {
+    min-width: 32px;
+}
+
+.chart__hint {
+    display: block;
+    margin-bottom: 2px;
+}

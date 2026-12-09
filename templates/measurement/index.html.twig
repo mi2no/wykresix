@@ -29,7 +29,7 @@
         </form>
 
         <div class="toolbar-actions">
-            <button class="button" type="button" disabled title="Wykres będzie dostępny w kolejnym etapie">Wykres</button>
+            <a class="button" href="{{ path('app_measurement_chart', {id: category.id}|merge(filterQuery|filter((v, k) => k != 'sort'))) }}">Wykres</a>
             <a class="button" href="{{ path('app_goal_index', {id: category.id}) }}">Cel</a>
         </div>
     </div>
