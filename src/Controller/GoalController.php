@@ -101,4 +101,101 @@ final class GoalController extends AbstractController
             'directions' => self::DIRECTIONS,
         ], new Response(status: $errors === [] ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY));
     }
+    #[Route('/categories/{id}/goal/edit', name: 'app_goal_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    public function edit(MeasurementCategory $category, Request $request, ValidatorInterface $validator, EntityManagerInterface $entityManager): Response
+    {
+        $this->assertCategoryOwner($category);
+        $goal = $category->getGoal();
+        if ($goal === null) {
+            throw $this->createNotFoundException();
+        }
+
+        $data = [
+            'target_value' => (string) $goal->getTargetValue(),
+            'target_date' => $goal->getTargetDate()?->format('Y-m-d') ?? '',
+            'direction' => (string) $goal->getDirection(),
+        ];
+        $errors = [];
+
+        if ($request->isMethod('POST')) {
+            $this->denyInvalidCsrf('goal_edit_'.$goal->getId(), (string) $request->request->get('_token'));
+            $data = $this->goalData($request);
+            [$errors, $targetDate] = $this->validateGoalData($data, $validator);
+
+            if ($errors === []) {
+                $goal->setTargetValue($data['target_value'])
+                    ->setTargetDate($targetDate)
+                    ->setDirection($data['direction']);
+                $entityManager->flush();
+                $this->addFlash('success', 'Cel został zaktualizowany.');
+
+                return $this->redirectToRoute('app_goal_index', ['id' => $category->getId()]);
+            }
+        }
+
+        return $this->render('goal/edit.html.twig', [
+            'category' => $category,
+            'goal' => $goal,
+            'data' => $data,
+            'errors' => $errors,
+            'directions' => self::DIRECTIONS,
+        ], new Response(status: $errors === [] ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY));
+    }
+
+    #[Route('/categories/{id}/goal/delete', name: 'app_goal_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function delete(MeasurementCategory $category, Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $this->assertCategoryOwner($category);
+        $goal = $category->getGoal();
+        if ($goal === null) {
+            throw $this->createNotFoundException();
+        }
+
+        $this->denyInvalidCsrf(
+            'goal_delete_'.$goal->getId(),
+            (string) $request->request->get('_token')
+        );
+
+        $categoryId = $category->getId();
+
+        $entityManager->remove($goal);
+        $entityManager->flush();
+
+        $this->addFlash('success', 'Cel został usunięty.');
+
+        return $this->redirectToRoute('app_goal_index', [
+            'id' => $categoryId,
+        ]);
+    }
+
+    private function goalData(Request $request): array
+    {
+        return [
+            'target_value' => InputParser::normalizeNumber((string) $request->request->get('target_value')),
+            'target_date' => trim((string) $request->request->get('target_date')),
+            'direction' => (string) $request->request->get('direction'),
+        ];
+    }
+
+    private function validateGoalData(array $data, ValidatorInterface $validator): array
+    {
+        $errors = [];
+        foreach ($validator->validate($data['target_value'], [
+            new Assert\NotBlank(message: 'Podaj wartość docelową.'),
+            new Assert\Regex(pattern: InputParser::DECIMAL_PATTERN, message: 'Wartość docelowa musi być liczbą (maks. 11 cyfr przed i 4 cyfry po przecinku).'),
+        ]) as $violation) {
+            $errors['target_value'][] = (string) $violation->getMessage();
+        }
+        foreach ($validator->validate($data['direction'], [
+            new Assert\Choice(choices: array_keys(self::DIRECTIONS), message: 'Wybierz kierunek celu.'),
+        ]) as $violation) {
+            $errors['direction'][] = (string) $violation->getMessage();
+        }
+        $targetDate = InputParser::parseDate($data['target_date'], ['Y-m-d']);
+        if ($data['target_date'] !== '' && $targetDate === null) {
+            $errors['target_date'][] = 'Podaj prawidłową datę osiągnięcia celu (lata 1900-2100).';
+        }
+        return [$errors, $targetDate];
+    }
+
 }

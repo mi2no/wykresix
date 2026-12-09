@@ -13,6 +13,13 @@
             <p class="goal-box__value">Cel: {{ goal.targetValue|decimal }}{% if category.unit %} {{ category.unit }}{% endif %}</p>
             <p class="goal-box__date">Data: {{ goal.targetDate ? goal.targetDate|date('Y-m-d') : 'bez terminu' }}</p>
             <p class="muted">Kierunek: {{ goal.direction == 'decrease' ? 'spadek' : 'wzrost' }}</p>
+            <div class="goal-actions">
+                <a class="button" href="{{ path('app_goal_edit', {id: category.id}) }}">Edytuj cel</a>
+                <form method="post" action="{{ path('app_goal_delete', {id: category.id}) }}" onsubmit="return confirm('Usunąć cel wraz ze wszystkimi jego kamieniami milowymi?');">
+                    <input type="hidden" name="_token" value="{{ csrf_token('goal_delete_' ~ goal.id) }}">
+                    <button class="button button-danger" type="submit">Usuń cel</button>
+                </form>
+            </div>
         </section>
     {% else %}
         <form class="goal-box stack-form" method="post" action="{{ path('app_goal_index', {id: category.id}) }}" novalidate>

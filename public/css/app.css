@@ -804,3 +804,12 @@ textarea:focus {
     display: block;
     margin-bottom: 2px;
 }
+
+.goal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 16px;
+}
+.goal-actions form { margin: 0; }

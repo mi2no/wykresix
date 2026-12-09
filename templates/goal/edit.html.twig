@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+{% block title %}Edycja celu - {{ category.name }} | Wykresix{% endblock %}
+{% block back %}<a href="{{ path('app_goal_index', {id: category.id}) }}">&larr; Cel</a>{% endblock %}
+{% block body %}
+<main class="content-page goal-page">
+    <h1 class="page-title">Edytuj cel</h1>
+    <p class="page-subtitle">{{ category.name }}{% if category.unit %} <span class="category-unit">{{ category.unit }}</span>{% endif %}</p>
+    <form class="goal-box stack-form" method="post" action="{{ path('app_goal_edit', {id: category.id}) }}" novalidate>
+        <input type="hidden" name="_token" value="{{ csrf_token('goal_edit_' ~ goal.id) }}">
+        {% include 'goal/_form_fields.html.twig' %}
+        <div class="goal-actions"><button class="button" type="submit">Zapisz zmiany</button><a class="button button-secondary" href="{{ path('app_goal_index', {id: category.id}) }}">Anuluj</a></div>
+    </form>
+</main>
+{% endblock %}

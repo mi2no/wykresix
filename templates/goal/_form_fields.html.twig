@@ -1,0 +1,15 @@
+<div class="field">
+    <label for="goal_target_value">Wartość docelowa{% if category.unit %} ({{ category.unit }}){% endif %}</label>
+    <input id="goal_target_value" name="target_value" type="text" inputmode="decimal" maxlength="20" value="{{ data.target_value }}" required>
+    {% for message in errors.target_value|default([]) %}<p class="error">{{ message }}</p>{% endfor %}
+</div>
+<fieldset class="field choice-group">
+    <legend>Kierunek</legend>
+    {% for value, label in directions %}<label class="choice"><input type="radio" name="direction" value="{{ value }}" {{ data.direction == value ? 'checked' }}> {{ label }}</label>{% endfor %}
+    {% for message in errors.direction|default([]) %}<p class="error">{{ message }}</p>{% endfor %}
+</fieldset>
+<div class="field">
+    <label for="goal_target_date">Data osiągnięcia celu (opcjonalnie)</label>
+    <input id="goal_target_date" name="target_date" type="date" min="1900-01-01" max="2100-12-31" value="{{ data.target_date }}">
+    {% for message in errors.target_date|default([]) %}<p class="error">{{ message }}</p>{% endfor %}
+</div>

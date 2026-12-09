@@ -28,7 +28,7 @@ class Goal
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
 
-    #[ORM\OneToOne(inversedBy: 'goal', cascade: ['persist', 'remove'])]
+    #[ORM\OneToOne(inversedBy: 'goal', cascade: ['persist'])]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?MeasurementCategory $category = null;
 
